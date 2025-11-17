@@ -233,4 +233,4 @@ Le projet progresse en quatre phases successives (32 US, complexité totale ~1,2
  
 **Étudiant** : Delime Thibault  
 **Client/Professeur** : De Smet Dimitri  
-**Rapporteur** : Van Den Schrieck Virginie
+**Rapportrice** : Van Den Schrieck Virginie
