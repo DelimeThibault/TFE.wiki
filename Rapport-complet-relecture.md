@@ -596,16 +596,15 @@ Pour cela, j’ai utilisé un Pico 2 W que M. de Smet m'a prêté avec une bread
 Cette phase m’a permis de valider la communication avec Thonny et de simuler un capteur de cadence à l’aide d’un bouton. Le bouton a été utilisé comme source d’impulsions pour reproduire un tour de pédale et calculer une cadence en temps réel.
 Même si ce prototype n’était pas destiné à la production, il m’a permis de me familiariser avec les interruptions, l’anti-rebond logiciel et les contraintes propres à l’embarqué avant d’intervenir sur le système réel.
 
-TODO : ajouter ici une photo du prototype Pico sur breadboard avec le bouton poussoir.
+<img width="2000" height="850" alt="IMG_6492" src="https://github.com/user-attachments/assets/8c81a83d-796c-434c-86c6-d75a062e44af" />
 
 ### 1.4 Firmware embarqué sur le Pico
 
 Une fois cette prise en main effectuée, le travail s’est concentré sur le firmware exécuté sur le Pico qui est installé dans la boîte reliée au vélo. Ce code reprend une base existante et l’étend en une logique plus complète combinant acquisition des mesures, calculs physiques, contrôle de la résistance, affichage local et communication réseau.
 Le programme est structuré en plusieurs blocs clairs : configuration du bus I2C, gestion des afficheurs, lecture des boutons, pilotage du moteur de résistance, lecture de la position du potentiomètre, calcul cyclique et publication MQTT.
 
-La boucle de traitement repose sur deux interruptions périodiques. Une interruption haute fréquence à 786 Hz sert à échantillonner rapidement le courant en sortie afin de calculer ensuite une valeur exploitable de courant efficace, puis la puissance consommée par la charge.
-Concrètement, cette interruption lit de très nombreuses fois l’entrée analogique dédiée au courant et accumule les mesures. Ces échantillons sont ensuite exploités pour calculer un courant efficace, puis la puissance de sortie.
-Une seconde interruption, plus lente, à 2 Hz, regroupe les traitements moins sensibles au temps réel strict, comme la cadence, la puissance d’entrée, l’énergie, la vitesse simulée et la consigne de résistance.
+La boucle de traitement repose sur deux interruptions périodiques. La première, à 786 Hz, sert à lire très fréquemment le courant en sortie. L’idée est de collecter rapidement beaucoup de petites mesures, puis de les regrouper pour obtenir une valeur exploitable du courant et en déduire la puissance de sortie.
+La seconde interruption, plus lente, à 2 Hz, exécute les traitements qui n’exigent pas une réaction aussi rapide. Elle prend en charge le calcul de la cadence, de la puissance d’entrée, de l’énergie, de la vitesse simulée et de la consigne de résistance.
 
 J'ai du réaliser plusieurs changement pour la mesure de la cadence. Le capteur à lame souple placé sur le pédalier peut produire des variations irrégulières d’une impulsion à l’autre, notamment parce que le système repose sur un seul passage magnétique par tour.
 Pour éviter un affichage trop instable, j’ai ajouté un filtrage par moyenne exponentielle avec le paramètre `EMA_CADENCE = 0.60`. Cette valeur n’a pas été choisie arbitrairement : j'ai du faire de nombreux essais, afin d’obtenir un compromis acceptable entre réactivité et stabilité de la cadence affichée.
